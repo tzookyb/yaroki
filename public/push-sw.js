@@ -40,8 +40,8 @@ self.addEventListener('push', (event) => {
     reminderBody().then((body) =>
       self.registration.showNotification(TITLE, {
         body,
-        icon: '/icon-192.png',
-        badge: '/badge-96.png',
+        icon: `${self.location.origin}/icon-192.png`,
+        badge: `${self.location.origin}/badge-96-v2.png`,
         lang: 'he',
         dir: 'rtl',
         tag: 'watering',
