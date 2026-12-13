@@ -6,8 +6,10 @@ import {
   type RoomProfile,
 } from '../../shared/api'
 import { createApp, validate } from '../app'
+import { diagnosisOverview } from '../diagnosis'
 import { enrichPlant } from '../enrich'
 import { identifyAndSave } from '../identify'
+import { plantPhotoKeys } from '../photos'
 import { latestReading } from '../roomReading'
 import { idParam, skipBody } from '../schemas'
 import { getHistory } from '../history'
@@ -43,6 +45,7 @@ export const plantRoutes = createApp()
       ...plant,
       room,
       latest_reading: reading,
+      diagnosis: await diagnosisOverview(c.env.DB, id),
       tasks: await getTasks(c.env.DB, true, id),
     }
     return c.json(details)
@@ -56,17 +59,16 @@ export const plantRoutes = createApp()
 
   .delete('/:id', validate('param', idParam), async (c) => {
     const { id } = c.req.valid('param')
-    const plant = await c.env.DB.prepare(
-      'SELECT photo_key FROM plants WHERE id = ?',
-    )
+    const plant = await c.env.DB.prepare('SELECT id FROM plants WHERE id = ?')
       .bind(id)
-      .first<{ photo_key: string | null }>()
+      .first()
     if (!plant) {
       return c.json({ error: 'Plant not found' }, 404)
     }
-    // The photo goes first, so that a failure can be retried and never leaves it orphaned in R2.
-    if (plant.photo_key) {
-      await c.env.PHOTOS.delete(plant.photo_key)
+    // Photos go first, so that a failure can be retried and never leaves one orphaned in R2.
+    const photoKeys = await plantPhotoKeys(c.env.DB, 'id', id)
+    if (photoKeys.length > 0) {
+      await c.env.PHOTOS.delete(photoKeys)
     }
     await c.env.DB.prepare('DELETE FROM plants WHERE id = ?').bind(id).run()
     return c.body(null, 204)

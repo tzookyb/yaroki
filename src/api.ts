@@ -1,4 +1,5 @@
 import type {
+  DiagnosisCase,
   HomeLocation,
   LocationType,
   Plant,
@@ -15,6 +16,8 @@ import type {
 } from '../shared/api'
 
 export type {
+  DiagnosisCase,
+  DiagnosisMessage,
   HistoryEntry,
   HomeLocation,
   Plant,
@@ -253,5 +256,39 @@ export function sendTestPush(endpoint: string) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ endpoint }),
+  })
+}
+
+export function getDiagnosis(plantId: string) {
+  return request<{ case: DiagnosisCase | null }>(
+    `/api/plants/${plantId}/diagnosis`,
+  )
+}
+
+export function addDiagnosisPhoto(plantId: string, photo: Blob) {
+  return request<DiagnosisCase>(`/api/plants/${plantId}/diagnosis/photos`, {
+    method: 'POST',
+    headers: { 'Content-Type': photo.type },
+    body: photo,
+  })
+}
+
+export function addDiagnosisMessage(plantId: string, text: string) {
+  return request<DiagnosisCase>(`/api/plants/${plantId}/diagnosis/messages`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  })
+}
+
+export function requestDiagnosisReply(plantId: string) {
+  return request<DiagnosisCase>(`/api/plants/${plantId}/diagnosis/reply`, {
+    method: 'POST',
+  })
+}
+
+export function finishDiagnosis(plantId: string) {
+  return request<DiagnosisCase>(`/api/plants/${plantId}/diagnosis/finish`, {
+    method: 'POST',
   })
 }

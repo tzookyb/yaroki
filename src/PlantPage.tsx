@@ -275,6 +275,17 @@ function PlantPage({ id, fromHome }: { id: string; fromHome: boolean }) {
           {enriching && <p className="muted">מעדכנים פרטים על הצמח…</p>}
           {plant.description && <p>{plant.description}</p>}
           {plant.care_notes && <p className="care-notes">{plant.care_notes}</p>}
+          <a href={`#/plants/${id}/diagnose`} className="button secondary">
+            {plant.diagnosis.open ? 'המשך אבחון הבעיה' : 'יש בעיה בצמח? אבחון'}
+          </a>
+          {plant.diagnosis.latest && (
+            <section className="care-notes last-diagnosis">
+              <strong>
+                אבחון אחרון, {formatDate(plant.diagnosis.latest.date)}
+              </strong>
+              <p>{plant.diagnosis.latest.summary}</p>
+            </section>
+          )}
           <UpcomingTasks list={plant.tasks} />
           <TaskHistory id={id} />
           <h2>מה הצמח צריך</h2>

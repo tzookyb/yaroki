@@ -73,6 +73,18 @@ export function describeRoom(
   room: RoomProfile & { location_type?: LocationType },
   reading?: RoomReading,
 ) {
+  const facts = roomFacts(room, reading)
+  if (facts.length === 0) {
+    return ''
+  }
+  return `\nThe plant lives in a room with these conditions:\n${facts.join('\n')}
+Set water_every_days for these conditions. If the plant needs more or less light, humidity or warmth than the room gives, or the draft, air conditioner or heater would hurt it, start care_notes with that warning.`
+}
+
+export function roomFacts(
+  room: RoomProfile & { location_type?: LocationType },
+  reading?: RoomReading,
+) {
   // Air conditioners, heaters and drafts only mean something indoors.
   const indoor = (room.location_type ?? 'indoor') === 'indoor'
   const facts = [
@@ -90,11 +102,7 @@ export function describeRoom(
       'An air conditioner blows or sits near the plants.',
     indoor && room.near_heater && 'A heater is near the plants.',
   ].filter(Boolean)
-  if (facts.length === 0) {
-    return ''
-  }
-  return `\nThe plant lives in a room with these conditions:\n${facts.join('\n')}
-Set water_every_days for these conditions. If the plant needs more or less light, humidity or warmth than the room gives, or the draft, air conditioner or heater would hurt it, start care_notes with that warning.`
+  return facts
 }
 
 const RESPONSE_SCHEMA = {
@@ -159,8 +167,17 @@ type GeminiResponse = {
   candidates?: { content?: { parts?: { text?: string }[] } }[]
 }
 
-async function askGemini(
-  parts: unknown[],
+function askGemini(parts: unknown[], responseSchema: unknown, apiKey: string) {
+  return generate({ contents: [{ parts }] }, responseSchema, apiKey)
+}
+
+export type Content = { role: 'user' | 'model'; parts: unknown[] }
+
+export async function generate(
+  request: {
+    systemInstruction?: { parts: { text: string }[] }
+    contents: unknown[]
+  },
   responseSchema: unknown,
   apiKey: string,
 ) {
@@ -169,7 +186,7 @@ async function askGemini(
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
     signal: AbortSignal.timeout(TIMEOUT_MS),
     body: JSON.stringify({
-      contents: [{ parts }],
+      ...request,
       generationConfig: {
         responseMimeType: 'application/json',
         responseSchema,

@@ -12,6 +12,8 @@ beforeEach(async () => {
       'task_skip_log',
       'water_interval_changes',
       'misting_alerts',
+      'diagnosis_messages',
+      'diagnosis_cases',
       'events',
       'plants',
       'home_location',
