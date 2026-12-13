@@ -65,7 +65,8 @@ await wrangler('d1', 'execute', DB, '--local', '--file', `${DIR}/import.sql`)
 const { env, dispose } = await getPlatformProxy({ remoteBindings: false })
 try {
   const { results } = await env.DB.prepare(
-    'SELECT photo_key FROM plants WHERE photo_key IS NOT NULL',
+    `SELECT photo_key FROM plants WHERE photo_key IS NOT NULL
+     UNION SELECT photo_key FROM diagnosis_messages WHERE photo_key IS NOT NULL`,
   ).all()
   // Photo keys are never reused, so a photo that is already local is up to date.
   const missing = []

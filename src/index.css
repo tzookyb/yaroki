@@ -1133,3 +1133,71 @@ form.room-profile {
   display: grid;
   gap: 0.15rem;
 }
+
+/* Problem diagnosis */
+
+a.button {
+  text-decoration: none;
+}
+
+.last-diagnosis {
+  margin-top: 1rem;
+}
+
+.last-diagnosis p {
+  margin: 0.25rem 0 0;
+}
+
+.diagnosis-start,
+.diagnosis-start label:not(.button),
+.chat-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.diagnosis-start label:not(.button) {
+  gap: 0.35rem;
+}
+
+.chat-input p {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.chat li {
+  max-width: 85%;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-owner {
+  align-self: flex-start;
+  background: var(--surface-raised);
+}
+
+.chat-ai {
+  align-self: flex-end;
+  background: var(--surface);
+}
+
+.chat img {
+  display: block;
+  width: 100%;
+  max-width: 14rem;
+  border-radius: var(--radius-small);
+}
+
+.chat-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

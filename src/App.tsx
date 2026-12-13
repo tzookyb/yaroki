@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { isSignedIn } from './api'
 import AppHeader from './AppHeader'
+import DiagnosisPage from './DiagnosisPage'
 import LoginPage from './LoginPage'
 import PlantPage from './PlantPage'
 import RoomPage from './RoomPage'
@@ -16,6 +17,7 @@ function App() {
   const roomId = hash.match(/^#\/rooms\/(\d+)$/)?.[1]
   const plantMatch = hash.match(/^#\/plants\/(\d+)(\?from=home)?$/)
   const plantId = plantMatch?.[1]
+  const diagnoseId = hash.match(/^#\/plants\/(\d+)\/diagnose$/)?.[1]
   const [signedIn, setSignedIn] = useState<boolean | null>(null)
 
   useEffect(() => {
@@ -37,6 +39,8 @@ function App() {
       {signedIn && <AppHeader onSignOut={() => setSignedIn(false)} />}
       {!signedIn ? (
         <LoginPage onSignIn={() => setSignedIn(true)} />
+      ) : diagnoseId ? (
+        <DiagnosisPage key={diagnoseId} plantId={diagnoseId} />
       ) : plantId ? (
         <PlantPage key={plantId} id={plantId} fromHome={!!plantMatch?.[2]} />
       ) : roomId ? (

@@ -3,6 +3,7 @@ import { secureHeaders } from 'hono/secure-headers'
 import { createApp } from './app'
 import { enrichPendingPlants } from './enrich'
 import { climateRoutes } from './routes/climate'
+import { diagnosisRoutes } from './routes/diagnosis'
 import { photoRoutes } from './routes/photos'
 import { plantRoutes } from './routes/plants'
 import { pushRoutes } from './routes/push'
@@ -34,6 +35,7 @@ const api = createApp()
   .route('/rooms', roomRoutes)
   .route('/climate', climateRoutes)
   .route('/plants', plantRoutes)
+  .route('/plants', diagnosisRoutes)
   .route('/tasks', taskRoutes)
   .route('/push', pushRoutes)
   .route('/photos', photoRoutes)

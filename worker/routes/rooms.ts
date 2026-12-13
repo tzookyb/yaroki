@@ -1,7 +1,8 @@
 import type { Plant, Room } from '../../shared/api'
 import { createApp, validate } from '../app'
-import { MAX_PHOTO_BYTES, MAX_PLANTS, MAX_R2_DELETE_KEYS } from '../limits'
+import { MAX_PLANTS, MAX_R2_DELETE_KEYS } from '../limits'
 import { latestReading } from '../roomReading'
+import { plantPhotoKeys, readPhoto } from '../photos'
 import { idParam, roomBody, roomProfileBody } from '../schemas'
 
 export const roomRoutes = createApp()
@@ -98,12 +99,7 @@ export const roomRoutes = createApp()
 
   .delete('/:id', validate('param', idParam), async (c) => {
     const { id } = c.req.valid('param')
-    const { results: plants } = await c.env.DB.prepare(
-      'SELECT photo_key FROM plants WHERE room_id = ? AND photo_key IS NOT NULL',
-    )
-      .bind(id)
-      .all<{ photo_key: string }>()
-    const photoKeys = plants.map((plant) => plant.photo_key)
+    const photoKeys = await plantPhotoKeys(c.env.DB, 'room_id', id)
     // Photos go first, so that a failure can be retried and never leaves one orphaned in R2.
     for (let i = 0; i < photoKeys.length; i += MAX_R2_DELETE_KEYS) {
       await c.env.PHOTOS.delete(photoKeys.slice(i, i + MAX_R2_DELETE_KEYS))
@@ -119,9 +115,6 @@ export const roomRoutes = createApp()
   // The body is the photo itself, not JSON. The plant is named later by /plants/:id/identify.
   .post('/:id/plants', validate('param', idParam), async (c) => {
     const { id } = c.req.valid('param')
-    if (c.req.header('Content-Type') !== 'image/webp') {
-      return c.json({ error: 'Photo must be image/webp' }, 415)
-    }
     const room = await c.env.DB.prepare('SELECT id FROM rooms WHERE id = ?')
       .bind(id)
       .first()
@@ -134,13 +127,9 @@ export const roomRoutes = createApp()
     if ((plantCount ?? 0) >= MAX_PLANTS) {
       return c.json({ error: 'Storage limit reached' }, 507)
     }
-    // Checked before reading, so an oversized upload is refused without buffering it.
-    if (Number(c.req.header('Content-Length') ?? 0) > MAX_PHOTO_BYTES) {
-      return c.json({ error: 'Invalid photo size' }, 413)
-    }
-    const photo = await c.req.arrayBuffer()
-    if (photo.byteLength === 0 || photo.byteLength > MAX_PHOTO_BYTES) {
-      return c.json({ error: 'Invalid photo size' }, 413)
+    const photo = await readPhoto(c)
+    if (photo instanceof Response) {
+      return photo
     }
     const photoKey = `plants/${crypto.randomUUID()}.webp`
     await c.env.PHOTOS.put(photoKey, photo, {

@@ -64,7 +64,34 @@ export type Plant = {
   care_notes: string | null
 }
 
+export const DIAGNOSIS_TEXT_MAX_LENGTH = 1000
+export const MAX_DIAGNOSIS_CASE_PHOTOS = 6
+
+export type DiagnosisMessage = {
+  id: number
+  role: 'owner' | 'ai'
+  // A message holds either text or a photo.
+  text: string | null
+  photo_key: string | null
+  // Quick replies to the AI's question, when it has a closed set of answers.
+  options: string[]
+  request_photo: boolean
+}
+
+export type DiagnosisCase = {
+  id: number
+  status: 'open' | 'closed'
+  // The owner asked to end the case, and the AI needs one more answer to summarize it.
+  finishing: boolean
+  summary: string | null
+  messages: DiagnosisMessage[]
+}
+
 export type PlantDetails = Plant & {
+  diagnosis: {
+    open: boolean
+    latest: { summary: string; date: string } | null
+  }
   room: RoomProfile | null
   latest_reading: RoomReading | null
   tasks: TaskList

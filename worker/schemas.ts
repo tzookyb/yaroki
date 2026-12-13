@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import {
+  DIAGNOSIS_TEXT_MAX_LENGTH,
   HUMIDITY_LEVELS,
   LOCATION_TYPES,
   ROOM_LIGHT_LEVELS,
@@ -74,3 +75,7 @@ export const pushSubscriptionBody = z.object({
 })
 
 export const skipBody = z.object({ reason: z.enum(OFFERED_SKIP_REASONS) })
+
+export const diagnosisMessageBody = z.object({
+  text: z.string().trim().min(1).max(DIAGNOSIS_TEXT_MAX_LENGTH),
+})
